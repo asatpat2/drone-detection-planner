@@ -125,6 +125,7 @@ footer{font-size:14px;color:var(--mute)}
 <script>
 {
 const $=id=>document.getElementById(id);
+const DATA_V='2';  // bump when any data file changes, so browsers do not mix cached data with a new page
 const MODELS={full:{name:'All associations',hint:'All 17 predictors. Predicts where reports arrive best, and leans toward lit places near airports.',cap:{10:[40,26,49],20:[52,39,62]}},
 robust:{name:'Robust only',hint:'Elevation, precipitation and distance to military installations: the associations that held under every check that tested them.',cap:{10:[21,12,31],20:[33,20,45]},nested:{10:[26,17,39],20:[40,27,52]}},
 popbg:{name:'Population-weighted',hint:'All 17 predictors with background sampled by population, which weakens the night-lights signal.',cap:{10:[31,20,40],20:[44,31,53]}}};
@@ -217,8 +218,8 @@ addEventListener('claude:export',e=>e.detail.setRows('#audit',AUDIT.map(r=>({Cla
 const ro=new ResizeObserver(()=>draw());ro.observe(cv);
 
 (async()=>{try{
-  const raw=await load('cells.json',n=>$('status').textContent=`Loading grid… ${(n/1e6).toFixed(1)} MB`);
-  R=await load('reports.json');try{OL=await load('outlines.json')}catch(e){OL=null}try{MIL=await load('military.json')}catch(e){MIL=[]}const hd=raw.shift();hd.forEach((h,i)=>col[h]=i);C=raw;
+  const raw=await load('cells.json?v='+DATA_V,n=>$('status').textContent=`Loading grid… ${(n/1e6).toFixed(1)} MB`);
+  R=await load('reports.json?v='+DATA_V);try{OL=await load('outlines.json?v='+DATA_V)}catch(e){OL=null}try{MIL=await load('military.json?v='+DATA_V)}catch(e){MIL=[]}const hd=raw.shift();hd.forEach((h,i)=>col[h]=i);C=raw;
   let xs=C.map(c=>c[col.gx]),ys=C.map(c=>c[col.gy]);box={x0:Math.min(...xs)-3,x1:Math.max(...xs)+4,y0:Math.min(...ys)-3,y1:Math.max(...ys)+3};box.w=box.x1-box.x0;box.h=box.y1-box.y0+1;
   tot=C.reduce((a,c)=>a+c[col.n],0);const all=new Uint8Array(C.length).fill(1);base=stats(all);
   $('status').remove();update();
