@@ -88,7 +88,7 @@ footer{font-size:14px;color:var(--mute)}
 <p class="hint" id="mhint"></p>
 </fieldset>
 <label class="t" for="budget">Area covered</label>
-<div class="row"><span class="hint">Share of the study area the effort can cover</span><b id="budgetv">10%</b></div>
+<div class="row"><span class="hint">Share of the study area the effort can cover (a proxy for effort, not a cost)</span><b id="budgetv">10%</b></div>
 <input type="range" id="budget" min="2" max="30" step="1" value="10">
 <label class="t" for="reserve">Exploration reserve</label>
 <div class="row"><span class="hint">Share of the effort sent to dark, unreported places that robust evidence still rates highly</span><b id="reservev">0%</b></div>
@@ -171,7 +171,7 @@ function update(){
     strip(`Median distance to a military installation <br>(study area ${base.mil.toFixed(0)} km)`,s.mil.toFixed(0)+' km',s.mil/80,base.mil/80,'study area')+
     strip('Overlap with the all-associations plan (Jaccard)',o.toFixed(2),o)+
     strip(`Known reports inside the plan (of ${R.length})`,s.rep,s.rep/R.length);
-  $('warn').innerHTML=(cap&&r===0?`Held-out regions: this evidence basis captured <b>${cap[0]}%</b> of reports in the top ${b}% (95% interval ${cap[1]}–${cap[2]}%), against ${b}% by chance.${MODELS[model].nested?` With the robust set reselected inside each training fold, as in the study, capture was ${MODELS[model].nested[b][0]}% (${MODELS[model].nested[b][1]}–${MODELS[model].nested[b][2]}%).`:''} That measures where reports arrive, not where drones are missed.`:
+  $('warn').innerHTML=(cap&&r===0?`Held-out regions: this evidence basis captured <b>${cap[0]}%</b> of reported-event cells in the top ${b}% (95% interval ${cap[1]}–${cap[2]}%), against ${b}% by chance.${MODELS[model].nested?` With the robust set reselected inside each training fold, as in the study, capture was ${MODELS[model].nested[b][0]}% (${MODELS[model].nested[b][1]}–${MODELS[model].nested[b][2]}%).`:''} That measures where reports arrive, not where drones are missed.`:
     `Held-out capture rates were estimated only for 10% and 20% coverage without a reserve.`)+
     (model==='full'?' This plan follows observers: compare its bright-area and airport shares with the study area.':'')+
     (r>0?` The reserve sends ${r}% of the effort to places with few observers, which would also show whether reports there are rare because drones are, or because nobody looks.`:'');
