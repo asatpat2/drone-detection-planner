@@ -83,7 +83,7 @@ footer{font-size:14px;color:var(--mute)}
 <div class="seg">
 <label><input type="radio" name="model" id="m-full" value="full" checked><span>All associations</span></label>
 <label><input type="radio" name="model" id="m-robust" value="robust"><span>Robust only</span></label>
-<label><input type="radio" name="model" id="m-popbg" value="popbg"><span>Population-adjusted</span></label>
+<label><input type="radio" name="model" id="m-popbg" value="popbg"><span>Population-weighted</span></label>
 </div>
 <p class="hint" id="mhint"></p>
 </fieldset>
@@ -120,14 +120,14 @@ footer{font-size:14px;color:var(--mute)}
 </div>
 </div></section>
 
-<footer class="band"><div class="wrap">Demonstration only. Military installations: OpenStreetMap military features, footprints within 100 m at 1 km resolution. State lines: U.S. Census Bureau cartographic boundary files (2023, 1:20 million). Scores are averaged over 5 km squares from a random sample of 100 m cells (2019–2025 FAA UAS sightings reports; terrain, climate, population, lights and OpenStreetMap features). Held-out capture rates are from leave-region-out validation in the accompanying study.</div></footer>
+<footer class="band"><div class="wrap">Demonstration only. Each 5 km square averages the sampled 100 m cells of the main design (background and reported-event cells), weighted by the area each represents; a report in a square with no sampled cell is counted in the nearest square. Military installations: OpenStreetMap military features, footprints within 100 m at 1 km resolution. State lines: U.S. Census Bureau cartographic boundary files (2023, 1:20 million). Scores are averaged over 5 km squares from a random sample of 100 m cells (2019–2025 FAA UAS sightings reports; terrain, climate, population, lights and OpenStreetMap features). Held-out capture rates are from leave-region-out validation in the accompanying study.</div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const MODELS={full:{name:'All associations',hint:'All 17 predictors. Predicts where reports arrive best, and leans toward lit places near airports.',cap:{10:[40,26,49],20:[52,39,62]}},
-robust:{name:'Robust only',hint:'Elevation, precipitation and distance to military installations: the associations that held under every check.',cap:{10:[26,17,39],20:[40,27,52]}},
-popbg:{name:'Population-adjusted',hint:'All 17 predictors with background sampled by population, which weakens the night-lights signal.',cap:{10:[31,20,40],20:[44,31,53]}}};
+robust:{name:'Robust only',hint:'Elevation, precipitation and distance to military installations: the associations that held under every check that tested them.',cap:{10:[21,12,31],20:[33,20,45]},nested:{10:[26,17,39],20:[40,27,52]}},
+popbg:{name:'Population-weighted',hint:'All 17 predictors with background sampled by population, which weakens the night-lights signal.',cap:{10:[31,20,40],20:[44,31,53]}}};
 const AUDIT=[['Robust','Lower elevation; lower precipitation; closer to military installations','Most defensible basis; still includes detection'],
 ['Near-robust','Closer to medical facilities','Supporting evidence alongside robust associations'],
 ['Cell-level only','Steeper slope','Supporting evidence only'],
@@ -170,7 +170,7 @@ function update(){
     strip(`Median distance to a military installation <br>(study area ${base.mil.toFixed(0)} km)`,s.mil.toFixed(0)+' km',s.mil/80,base.mil/80,'study area')+
     strip('Overlap with the all-associations plan (Jaccard)',o.toFixed(2),o)+
     strip(`Known reports inside the plan (of ${R.length})`,s.rep,s.rep/R.length);
-  $('warn').innerHTML=(cap&&r===0?`Held-out regions: this evidence basis captured <b>${cap[0]}%</b> of reports in the top ${b}% (95% interval ${cap[1]}–${cap[2]}%), against ${b}% by chance. That measures where reports arrive, not where drones are missed.`:
+  $('warn').innerHTML=(cap&&r===0?`Held-out regions: this evidence basis captured <b>${cap[0]}%</b> of reports in the top ${b}% (95% interval ${cap[1]}–${cap[2]}%), against ${b}% by chance.${MODELS[model].nested?` With the robust set reselected inside each training fold, as in the study, capture was ${MODELS[model].nested[b][0]}% (${MODELS[model].nested[b][1]}–${MODELS[model].nested[b][2]}%).`:''} That measures where reports arrive, not where drones are missed.`:
     `Held-out capture rates were estimated only for 10% and 20% coverage without a reserve.`)+
     (model==='full'?' This plan follows observers: compare its bright-area and airport shares with the study area.':'')+
     (r>0?` The reserve sends ${r}% of the effort to places with few observers, which would also show whether reports there are rare because drones are, or because nobody looks.`:'');
@@ -206,7 +206,7 @@ cv.addEventListener('click',e=>{if(!C.length)return;const rc=cv.getBoundingClien
   const i=C.findIndex(c=>Math.abs(c[col.gx]-gx)<=0&&Math.abs(c[col.gy]-gy)<=0);pick=i;
   if(i<0){$('detail').textContent='No sampled land in that square.';draw();return}
   const c=C[i],st=sel[i]===1?'In the priority plan':sel[i]===2?'In the exploration reserve':'Not in the plan';
-  $('detail').innerHTML=`<b>${esc(st)}</b> · ${esc(c[col.lat].toFixed(3))}°, ${esc(c[col.lon].toFixed(3))}° · elevation ${esc(c[col.elev_m])} m · ${esc(c[col.mil_km])} km to a military installation · ${esc(c[col.reports])} reports · scores (log-odds): all ${esc(c[col.full].toFixed(2))}, robust ${esc(c[col.robust].toFixed(2))}, population-adjusted ${esc(c[col.popbg].toFixed(2))}`;draw()});
+  $('detail').innerHTML=`<b>${esc(st)}</b> · ${esc(c[col.lat].toFixed(3))}°, ${esc(c[col.lon].toFixed(3))}° · elevation ${esc(c[col.elev_m])} m · ${esc(c[col.mil_km])} km to a military installation · ${esc(c[col.reports])} reports · scores (log-odds): all ${esc(c[col.full].toFixed(2))}, robust ${esc(c[col.robust].toFixed(2))}, population-weighted ${esc(c[col.popbg].toFixed(2))}`;draw()});
 
 $('copy').addEventListener('click',async()=>{const rows=['lat,lon,plan,score_all,score_robust,elev_m,mil_km,reports'];
   C.forEach((c,i)=>{if(sel[i])rows.push([c[col.lat],c[col.lon],sel[i]===1?'priority':'reserve',c[col.full],c[col.robust],c[col.elev_m],c[col.mil_km],c[col.reports]].join(','))});

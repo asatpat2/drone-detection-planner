@@ -6,9 +6,10 @@ A demonstration decision-support tool. It shows where a fixed drone-detection ef
 
 ## What it does
 
-- **Evidence basis:** all associations (17 predictors), robust associations only (elevation, precipitation, distance to military installations), or a population-adjusted model.
+- **Evidence basis:** all associations (17 predictors), robust associations only (elevation, precipitation, distance to military installations), or a population-weighted model (background sampled in proportion to population).
 - **Area covered:** the share of the study area a detection effort can cover; the highest-scoring 5 km squares are selected.
 - **Exploration reserve:** a share of the effort sent to dark places without reports or nearby airport features that the robust model still rates highly.
+- **Held-out capture:** for the robust plan, the rate shown is for the fixed three-predictor set used on the map; the rate with the set reselected inside each training fold is shown beside it.
 - **Plan measures:** share of the plan in the brightest quarter of the area and within 5 km of an airport feature (each against the study-area value), median distance to a military installation, overlap with the all-associations plan, known reports inside the plan, and held-out capture rates where they were estimated.
 - **Evidence audit:** how each class of association may be used in a decision.
 - **Copy priority list:** the selected squares as CSV.
@@ -21,7 +22,7 @@ Scores come from presence–background logistic regression models of FAA drone-s
 
 | File | Contents |
 |---|---|
-| `cells.json` | 5 km squares (EPSG:6350 grid index), model scores (log-odds), share bright, share within 5 km of an airport feature, median distance to a military installation (km), median elevation (m), report count, centre longitude/latitude |
+| `cells.json` | 5 km squares (EPSG:6350 grid index), area represented (km², column `n`), area-weighted model scores (log-odds), share bright, share within 5 km of an airport feature, median distance to a military installation (km), median elevation (m), report count (reports in squares with no sampled cell are counted in the nearest square), centre longitude/latitude |
 | `reports.json` | Locations of 385 cleaned FAA UAS sighting reports (2019–2025), in grid units |
 | `military.json` | Military installation footprints derived from OpenStreetMap military features |
 | `outlines.json` | State lines (U.S. Census Bureau cartographic boundary files, 2023, 1:20 million) and the study-area outline |
