@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone detection priority planner</title>
+<meta name="claude:search" content="An interactive planner that shows where a limited drone-detection effort would go along the U.S.–Mexico border under different evidence choices. Users pick the evidence basis, set the share of area to cover and an exploration reserve, and read how the plan leans toward already-observed places. A steel control-room layout with a grid map showing state lines and military installations, readout strips and an evidence audit table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4a535b,#a3acb4);--line:light-dark(#b9c1c8,#343a40);--red:#e8251a;--blue:light-dark(#1f5fbf,#5c9bff);--mil:light-dark(#6a2fa8,#c49bff);--lo:light-dark(#eef1f3,#25292e);--hi:light-dark(#3b434b,#c9d0d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}
+h2{font-size:22px;margin-bottom:12px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header p{margin:10px 0 0;max-width:68ch;color:var(--mute)}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:20px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+#mapbox{position:relative;padding:8px}
+canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+#status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);padding:8px 8px 4px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend,label.t{font-weight:600;margin-bottom:6px;display:block}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px;border:1px solid var(--line);border-radius:5px;cursor:pointer;font-size:14px;line-height:1.2}
+.seg input{position:absolute;opacity:0}
+.seg input:checked+span{font-weight:600}
+.seg label:has(input:checked){background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+input[type=range]:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.row b{font-family:"Inter Tight",Inter,sans-serif;font-size:20px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:5px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+.strips{display:grid;gap:10px}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.strip .lab{font-size:14px;color:var(--mute)}
+.strip .val{font:700 22px "Inter Tight",Inter,sans-serif}
+.bar{grid-column:1/-1;position:relative;height:8px;background:var(--lo);border-radius:4px}
+.bar>span{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:4px}
+.bar>em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.warn{border-left:4px solid var(--red);padding:10px 12px;background:var(--lo);border-radius:0 5px 5px 0;font-size:15px;margin-top:14px}
+#detail{font-size:15px;margin-top:12px;min-height:3em}
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td.cls{font-weight:600;white-space:nowrap}
+ul{margin:0;padding-left:20px}li{margin-bottom:8px}
+footer{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Drone detection priority planner</h1>
+<p>Where would a fixed detection effort go along the U.S.–Mexico border, and how much does that depend on which evidence you trust? Scores come from presence–background models of 385 FAA drone-sighting reports. They rank places by how likely a report is, which mixes drone activity with how easily drones are seen and reported.</p>
+
+<div class="main">
+<div class="card" id="mapbox">
+<canvas id="map" width="900" height="520" aria-label="Map of 5 km cells along the U.S.–Mexico border; red and blue cells are in the plan, purple shapes are military installations"></canvas>
+<div id="status">Loading grid…</div>
+<div class="key"><span><i style="background:var(--red)"></i>Priority cells</span><span><i style="background:var(--blue)"></i>Exploration reserve</span><span><i style="background:var(--hi)"></i>Higher score, not chosen</span><span><i style="background:var(--ink);border-radius:50%;width:7px;height:7px"></i>Reported sighting</span><span><i style="background:var(--mil);transform:rotate(45deg);width:9px;height:9px"></i>Military installation</span><span><i style="background:none;border-top:2px dashed var(--ink);height:0;width:16px;border-radius:0"></i>Study area</span><span><i style="background:none;border-top:2px solid var(--ink);height:0;width:16px;border-radius:0"></i>State line</span></div>
+<label class="hint" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;cursor:pointer"><input type="checkbox" id="showmil" checked style="width:20px;height:20px;accent-color:var(--mil)">Show military installations</label>
+<div id="detail" class="hint">Select a cell on the map to see its scores and context.</div>
+</div>
+
+<div class="card">
+<fieldset>
+<legend>Evidence basis</legend>
+<div class="seg">
+<label><input type="radio" name="model" id="m-full" value="full" checked><span>All associations</span></label>
+<label><input type="radio" name="model" id="m-robust" value="robust"><span>Robust only</span></label>
+<label><input type="radio" name="model" id="m-popbg" value="popbg"><span>Population-adjusted</span></label>
+</div>
+<p class="hint" id="mhint"></p>
+</fieldset>
+<label class="t" for="budget">Area covered</label>
+<div class="row"><span class="hint">Share of the study area the effort can cover</span><b id="budgetv">10%</b></div>
+<input type="range" id="budget" min="2" max="30" step="1" value="10">
+<label class="t" for="reserve">Exploration reserve</label>
+<div class="row"><span class="hint">Share of the effort sent to dark, unreported places that robust evidence still rates highly</span><b id="reservev">0%</b></div>
+<input type="range" id="reserve" min="0" max="50" step="5" value="0">
+<div class="row" style="margin-top:8px;flex-wrap:wrap;justify-content:flex-start;gap:8px">
+<button id="copy">Copy priority list</button><button id="reset" class="alt">Reset</button><span id="copied" class="hint" role="status"></span>
+</div>
+<h2 style="margin-top:18px">What this plan looks like</h2>
+<div class="strips" id="strips"></div>
+<div class="warn" id="warn"></div>
+</div>
+</div>
+</div></header>
+
+<section class="band" style="background:var(--panel)"><div class="wrap lower">
+<div>
+<h2>Evidence audit</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Class</th><th>Association with reports</th><th>Use in decisions</th></tr></thead>
+<tbody id="audit"></tbody></table></div>
+</div>
+<div>
+<h2>Read before acting</h2>
+<ul>
+<li>Scores rank where reports are likely, not where drones fly. Every association combines activity and detection.</li>
+<li>Robust means the association survived model, design and geocoding checks. It does not show that acting on it improves outcomes.</li>
+<li>Reports already inside a plan reward a model for learning where observers are. Use them to staff response, not to judge detection coverage.</li>
+<li>Models trained in one border sector transferred poorly to others (held-out AUC 0.72).</li>
+</ul>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">Demonstration only. Military installations: OpenStreetMap military features, footprints within 100 m at 1 km resolution. State lines: U.S. Census Bureau cartographic boundary files (2023, 1:20 million). Scores are averaged over 5 km squares from a random sample of 100 m cells (2019–2025 FAA UAS sightings reports; terrain, climate, population, lights and OpenStreetMap features). Held-out capture rates are from leave-region-out validation in the accompanying study.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MODELS={full:{name:'All associations',hint:'All 17 predictors. Predicts where reports arrive best, and leans toward lit places near airports.',cap:{10:[40,26,49],20:[52,39,62]}},
+robust:{name:'Robust only',hint:'Elevation, precipitation and distance to military installations: the associations that held under every check.',cap:{10:[26,17,39],20:[40,27,52]}},
+popbg:{name:'Population-adjusted',hint:'All 17 predictors with background sampled by population, which weakens the night-lights signal.',cap:{10:[31,20,40],20:[44,31,53]}}};
+const AUDIT=[['Robust','Lower elevation; lower precipitation; closer to military installations','Most defensible basis; still includes detection'],
+['Near-robust','Closer to medical facilities','Supporting evidence alongside robust associations'],
+['Cell-level only','Steeper slope','Supporting evidence only'],
+['Design-dependent','Brighter at night; population','Hypothesis to test before acting'],
+['Geocoding artifact','Closer to airport features','Correct the data; do not act on it'],
+['Not supported','Schools, universities, venues, utilities, parks, vegetation, aspect','No basis for action']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('audit').innerHTML=AUDIT.map(r=>`<tr><td class="cls">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+let C=[],R=[],OL=null,MIL=[],col={},tot=0,base={},sel=new Uint8Array(0),fullSel=null,box=null,pick=-1;
+const cv=$('map'),ctx=cv.getContext('2d');
+
+async function load(url,onp){const r=await fetch(url);const rd=r.body.getReader();let got=0,parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp&&onp(got)}return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()))}
+
+function choose(model,budget,reserve){
+  const out=new Uint8Array(C.length),target=tot*budget/100,main=target*(1-reserve/100);
+  const ord=C.map((c,i)=>i).sort((a,b)=>C[b][col[model]]-C[a][col[model]]);
+  let acc=0;for(const i of ord){if(acc>=main)break;out[i]=1;acc+=C[i][col.n]}
+  if(reserve>0){const cand=C.map((c,i)=>i).filter(i=>!out[i]&&C[i][col.bright]<0.5&&C[i][col.reports]===0&&C[i][col.apt5]<0.5).sort((a,b)=>C[b][col.robust]-C[a][col.robust]);
+    for(const i of cand){if(acc>=target)break;out[i]=2;acc+=C[i][col.n]}}
+  return out}
+
+function stats(s){let n=0,br=0,ap=0,rep=0,mil=[];for(let i=0;i<C.length;i++)if(s[i]){const c=C[i],w=c[col.n];n+=w;br+=w*c[col.bright];ap+=w*c[col.apt5];rep+=c[col.reports];mil.push([c[col.mil_km],w])}
+  mil.sort((a,b)=>a[0]-b[0]);let h=n/2,m=0;for(const[v,w]of mil){h-=w;if(h<=0){m=v;break}}
+  return{area:n/tot,bright:br/n,apt:ap/n,mil:m,rep}}
+
+function jac(a,b){let i=0,u=0;for(let k=0;k<C.length;k++){const x=a[k]>0,y=b[k]>0,w=C[k][col.n];if(x&&y)i+=w;if(x||y)u+=w}return u?i/u:0}
+
+function strip(lab,val,frac,ref,refl){return `<div class="strip"><span class="lab">${lab}</span><span class="val">${val}</span><div class="bar"><span style="width:${Math.min(100,frac*100).toFixed(1)}%"></span>${ref!=null?`<em style="left:${(ref*100).toFixed(1)}%" title="${refl}"></em>`:''}</div></div>`}
+
+function update(){
+  if(!C.length)return;
+  const model=document.querySelector('input[name=model]:checked').value,b=+$('budget').value,r=+$('reserve').value;
+  $('budgetv').textContent=b+'%';$('reservev').textContent=r+'%';$('mhint').textContent=MODELS[model].hint;
+  sel=choose(model,b,r);fullSel=choose('full',b,0);const s=stats(sel),o=jac(sel,fullSel);
+  const cap=MODELS[model].cap[b];
+  $('strips').innerHTML=
+    strip(`In the brightest quarter of the area <br>(study area ${Math.round(base.bright*100)}%, red mark)`,Math.round(s.bright*100)+'%',s.bright,base.bright,'study area')+
+    strip(`Within 5 km of an airport feature <br>(study area ${Math.round(base.apt*100)}%)`,Math.round(s.apt*100)+'%',s.apt,base.apt,'study area')+
+    strip(`Median distance to a military installation <br>(study area ${base.mil.toFixed(0)} km)`,s.mil.toFixed(0)+' km',s.mil/80,base.mil/80,'study area')+
+    strip('Overlap with the all-associations plan (Jaccard)',o.toFixed(2),o)+
+    strip(`Known reports inside the plan (of ${R.length})`,s.rep,s.rep/R.length);
+  $('warn').innerHTML=(cap&&r===0?`Held-out regions: this evidence basis captured <b>${cap[0]}%</b> of reports in the top ${b}% (95% interval ${cap[1]}–${cap[2]}%), against ${b}% by chance. That measures where reports arrive, not where drones are missed.`:
+    `Held-out capture rates were estimated only for 10% and 20% coverage without a reserve.`)+
+    (model==='full'?' This plan follows observers: compare its bright-area and airport shares with the study area.':'')+
+    (r>0?` The reserve sends ${r}% of the effort to places with few observers, which would also show whether reports there are rare because drones are, or because nobody looks.`:'');
+  draw()}
+
+function draw(){
+  if(!C.length)return;
+  const W=cv.clientWidth,dpr=window.devicePixelRatio||1,H=Math.round(W*(box.h/box.w));
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cs=getComputedStyle(document.body),g=v=>cs.getPropertyValue(v).trim();
+  const tmp=document.createElement('span');document.body.appendChild(tmp);
+  const res=v=>{tmp.style.color=`var(${v})`;return getComputedStyle(tmp).color};
+  const lo=res('--lo'),hi=res('--hi'),red=res('--red'),blue=res('--blue'),ink=res('--ink'),pan=res('--panel'),mt=res('--mute'),mc=res('--mil');tmp.remove();const res2=()=>mt;
+  ctx.fillStyle=pan;ctx.fillRect(0,0,W,H);
+  const k=W/box.w,model=document.querySelector('input[name=model]:checked').value,m=col[model];
+  const p=t=>{const a=lo.match(/\d+/g).map(Number),b=hi.match(/\d+/g).map(Number);return`rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')})`};
+  const vals=C.map(c=>c[m]).sort((a,b)=>a-b),q=v=>{let l=0,h=vals.length;while(l<h){const md=(l+h)>>1;vals[md]<v?l=md+1:h=md}return l/vals.length};
+  for(let i=0;i<C.length;i++){const c=C[i],x=(c[col.gx]-box.x0)*k,y=(box.y1-c[col.gy])*k;
+    ctx.fillStyle=sel[i]===1?red:sel[i]===2?blue:p(q(c[m])**2);ctx.fillRect(x,y,Math.ceil(k)+.5,Math.ceil(k)+.5)}
+  if(OL){const mute=res2('--mute');const path=l=>{ctx.beginPath();l.forEach(([x,y],j)=>{const X=(x-box.x0)*k,Y=(box.y1+1-y)*k;j?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke()};
+    ctx.lineJoin='round';ctx.setLineDash([]);ctx.strokeStyle=pan;ctx.lineWidth=3.5;for(const st of OL.states)st.lines.forEach(path);ctx.strokeStyle=ink;ctx.lineWidth=1.4;for(const st of OL.states)st.lines.forEach(path);
+    ctx.strokeStyle=ink;ctx.lineWidth=1.25;ctx.setLineDash([4,3]);OL.area.forEach(path);ctx.setLineDash([]);
+    ctx.font=`700 ${Math.max(13,Math.min(17,W/48))}px Inter, system-ui, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle=pan;ctx.fillStyle=ink;
+    for(const st of OL.states){const X=(st.label[0]-box.x0)*k,Y=(box.y1+1-st.label[1])*k;ctx.strokeText(st.name,X,Y);ctx.fillText(st.name,X,Y)}}
+  if(pick>=0){const c=C[pick];ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.strokeRect((c[col.gx]-box.x0)*k-2,(box.y1-c[col.gy])*k-2,k+4,k+4)}
+  if($('showmil').checked&&MIL.length){const X=x=>(x-box.x0)*k,Y=y=>(box.y1+1-y)*k;ctx.strokeStyle=mc;ctx.fillStyle=mc;
+    for(const m of MIL){if(m.ring){ctx.beginPath();m.ring.forEach(([x,y],j)=>j?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.closePath();ctx.globalAlpha=.35;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.stroke()}
+      else{const cx=X(m.c[0]),cy=Y(m.c[1]),d=Math.max(3.5,k*.6);ctx.beginPath();ctx.moveTo(cx,cy-d);ctx.lineTo(cx+d,cy);ctx.lineTo(cx,cy+d);ctx.lineTo(cx-d,cy);ctx.closePath();ctx.fill()}}}
+  ctx.fillStyle=ink;for(const r of R){ctx.beginPath();ctx.arc((r.gx-box.x0)*k,(box.y1+1-r.gy)*k,Math.max(1.6,k*.35),0,7);ctx.fill()}}
+
+cv.addEventListener('click',e=>{if(!C.length)return;const rc=cv.getBoundingClientRect(),k=rc.width/box.w;
+  const gx=Math.floor(box.x0+(e.clientX-rc.left)/k),gy=Math.floor(box.y1+1-(e.clientY-rc.top)/k);
+  const i=C.findIndex(c=>Math.abs(c[col.gx]-gx)<=0&&Math.abs(c[col.gy]-gy)<=0);pick=i;
+  if(i<0){$('detail').textContent='No sampled land in that square.';draw();return}
+  const c=C[i],st=sel[i]===1?'In the priority plan':sel[i]===2?'In the exploration reserve':'Not in the plan';
+  $('detail').innerHTML=`<b>${esc(st)}</b> · ${esc(c[col.lat].toFixed(3))}°, ${esc(c[col.lon].toFixed(3))}° · elevation ${esc(c[col.elev_m])} m · ${esc(c[col.mil_km])} km to a military installation · ${esc(c[col.reports])} reports · scores (log-odds): all ${esc(c[col.full].toFixed(2))}, robust ${esc(c[col.robust].toFixed(2))}, population-adjusted ${esc(c[col.popbg].toFixed(2))}`;draw()});
+
+$('copy').addEventListener('click',async()=>{const rows=['lat,lon,plan,score_all,score_robust,elev_m,mil_km,reports'];
+  C.forEach((c,i)=>{if(sel[i])rows.push([c[col.lat],c[col.lon],sel[i]===1?'priority':'reserve',c[col.full],c[col.robust],c[col.elev_m],c[col.mil_km],c[col.reports]].join(','))});
+  try{await navigator.clipboard.writeText(rows.join('\n'));$('copied').textContent=`Copied ${rows.length-1} cells as CSV`}catch(e){$('copied').textContent='Copy was blocked by the browser'}});
+$('reset').addEventListener('click',()=>{$('m-full').checked=true;$('showmil').checked=true;$('budget').value=10;$('reserve').value=0;pick=-1;$('detail').textContent='Select a cell on the map to see its scores and context.';update()});
+for(const el of document.querySelectorAll('input'))el.addEventListener('input',update);
+addEventListener('claude:export',e=>e.detail.setRows('#audit',AUDIT.map(r=>({Class:r[0],'Association with reports':r[1],'Use in decisions':r[2]}))));
+const ro=new ResizeObserver(()=>draw());ro.observe(cv);
+
+(async()=>{try{
+  const raw=await load('cells.json',n=>$('status').textContent=`Loading grid… ${(n/1e6).toFixed(1)} MB`);
+  R=await load('reports.json');try{OL=await load('outlines.json')}catch(e){OL=null}try{MIL=await load('military.json')}catch(e){MIL=[]}const hd=raw.shift();hd.forEach((h,i)=>col[h]=i);C=raw;
+  let xs=C.map(c=>c[col.gx]),ys=C.map(c=>c[col.gy]);box={x0:Math.min(...xs)-3,x1:Math.max(...xs)+4,y0:Math.min(...ys)-3,y1:Math.max(...ys)+3};box.w=box.x1-box.x0;box.h=box.y1-box.y0+1;
+  tot=C.reduce((a,c)=>a+c[col.n],0);const all=new Uint8Array(C.length).fill(1);base=stats(all);
+  $('status').remove();update();
+}catch(e){$('status').textContent='The grid could not be loaded.'}})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
