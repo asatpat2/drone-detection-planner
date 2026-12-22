@@ -6,6 +6,8 @@ A demonstration decision-support tool. It shows where a fixed drone-detection ef
 
 ## What it does
 
+The opening view asks two questions (which evidence, and how much area), then shows one map and one plain-language result. The other options, all plan measures, the evidence audit and the data notes open below it.
+
 - **Evidence basis:** all associations (17 predictors), robust associations only (elevation, precipitation, distance to military installations), or a population-weighted model (background sampled in proportion to population).
 - **Area covered:** the share of the study area a detection effort can cover; the highest-scoring 5 km squares are selected.
 - **Exploration reserve:** a share of the effort sent to dark places without reports or nearby airport features that the robust model still rates highly.
