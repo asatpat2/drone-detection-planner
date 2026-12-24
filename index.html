@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drone detection priority planner</title>
-<meta name="description" content="A demonstration planner: choose the evidence and how much area can be covered, and see which places along the U.S.–Mexico border would be covered first.">
+<meta name="description" content="A demonstration tool: choose the evidence and how much area can be covered, and see which places along the U.S.–Mexico border would be covered first.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -44,10 +44,10 @@ button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radi
 </head>
 <body><div class="wrap">
 <h1>Drone detection priority planner</h1>
-<p class="lead">You can’t watch the whole border. Make two choices, and the map shows which places to cover first.</p>
+<p class="lead">You can’t watch the whole study area. Make two choices, and the map shows which places to cover first.</p>
 
 <div class="ask">
-<fieldset><legend>1. What should the plan be based on?</legend><div class="seg">
+<fieldset><legend>1. Which evidence should be used?</legend><div class="seg">
 <label><input type="radio" name="model" id="m-full" value="full" checked><b>All patterns</b><small>Everything linked to past drone reports</small></label>
 <label><input type="radio" name="model" id="m-robust" value="robust"><b>Robust patterns only</b><small>Only what held up in every test</small></label>
 </div></fieldset>
@@ -74,7 +74,7 @@ button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radi
 <label class="opt"><input type="checkbox" id="reserve"><span>Set aside 20% of the effort for dark places with no reports<br><small class="mute">This exploration reserve goes to places the robust patterns still rate highly, to test whether few reports mean few drones or few observers.</small></span></label>
 <label class="opt"><input type="radio" name="model" id="m-popbg" value="popbg"><span>Use the population-weighted model<br><small class="mute">Compares reports with populated places, which weakens the night-lights signal. Choose a button at the top to switch back.</small></span></label>
 <label class="opt"><input type="checkbox" id="showmil"><span>Show military installations</span></label>
-<p style="margin-top:8px"><button id="copy">Copy the chosen places as a list</button> <span id="copied" class="mute" role="status"></span></p></div>
+<p style="margin-top:8px"><button id="copy">Copy the picked places as a list</button> <span id="copied" class="mute" role="status"></span></p></div>
 <div><h3>How far to trust each pattern</h3><table><thead><tr><th>Pattern in past reports</th><th>Evidence class</th><th>Use</th></tr></thead><tbody id="audit"></tbody></table></div>
 <div><h3>How well it predicts new reports</h3><p id="cap"></p></div>
 <div><h3>About the data</h3><p class="mute">Scores come from presence–background models of 385 FAA drone-sighting reports (2019–2025). They rank where reports are likely, not where drones fly. Each square is 5 km wide and averages the scores of the 100 m cells sampled in it. Brightly lit means in the brightest quarter of the study area at night. Military installations are from OpenStreetMap; state lines are from the U.S. Census Bureau.</p></div>
@@ -120,12 +120,12 @@ function update(){
   const {model,b,r}=state();sel=choose(model,b,r);
   const share=(m,rr)=>P(stats(choose(m,b,rr)).bright),lit=P(stats(sel).bright),all=share('full',0),reg=P(base.bright);
   $('k-res').hidden=!r;$('k-mil').hidden=!$('showmil').checked;
-  $('headline').textContent=`${lit}% of this plan is in brightly lit places.`;
+  $('headline').textContent=`${lit}% of the picked area is brightly lit.`;
   $('meaning').textContent=model==='robust'
-    ?`Bright places are where people are likely to notice drones. This plan relies on them less than the all-patterns plan (${all}%), so more of the effort goes where drones may be missed. It does not prove where drones fly.`
-    :`Bright places are where people are likely to notice drones, and they are only ${reg}% of the study area. This plan ${lit>50?'mostly goes':'leans'} to places where drones are already likely to be noticed.`;
+    ?`Bright places are where people are likely to notice drones. The robust patterns pick fewer of them than all patterns do (${all}%), so more of the effort goes where drones may be missed. This does not prove where drones fly.`
+    :`Bright places are where people are likely to notice drones, and they are only ${reg}% of the study area. The picked area ${lit>50?'is mostly':'includes many'} places where drones are already likely to be noticed.`;
   const rows=['full','robust'];if(model==='popbg')rows.push('popbg');
-  $('cmp').innerHTML=`<p class="mute">Share of each plan that is brightly lit</p>`+rows.map(m=>{const v=m===model?lit:share(m,0);return`<div class="${m===model?'on':''}"><span>${NAME[m]}${m===model&&r?', with 20% set aside':''}</span><b>${v}%</b><s><i style="width:${v}%"></i></s></div>`}).join('');
+  $('cmp').innerHTML=`<p class="mute">Share of the picked area that is brightly lit</p>`+rows.map(m=>{const v=m===model?lit:share(m,0);return`<div class="${m===model?'on':''}"><span>${NAME[m]}${m===model&&r?', with 20% set aside':''}</span><b>${v}%</b><s><i style="width:${v}%"></i></s></div>`}).join('');
   const c=CAP[model][b];
   $('cap').textContent=c&&!r?`Tested on regions left out of the model, this choice found ${c[0]}% of reported-event cells in its top ${b}% of the area (95% interval ${c[1]}–${c[2]}%). Chance would find ${b}%. This measures where reports arrive, not where drones go unseen.${model==='robust'?' The robust patterns were chosen again for each test, as in the study.':''}`:'This was tested only for 10% and 20% of the area, with nothing set aside.';
   showDetail();draw()}
@@ -169,7 +169,7 @@ function draw(){
 cv.addEventListener('click',e=>{if(!C.length)return;const rc=cv.getBoundingClientRect(),k=rc.width/box.w;
   const gx=Math.floor(box.x0+(e.clientX-rc.left)/k),gy=Math.floor(box.y1+1-(e.clientY-rc.top)/k);
   pick=C.findIndex(c=>c[col.gx]===gx&&c[col.gy]===gy);showDetail();draw()});
-$('copy').addEventListener('click',async()=>{const rows=['lat,lon,plan,score_all,score_robust,elev_m,mil_km,reports'];
+$('copy').addEventListener('click',async()=>{const rows=['lat,lon,picked_as,score_all,score_robust,elev_m,mil_km,reports'];
   C.forEach((c,i)=>{if(sel[i])rows.push([c[col.lat],c[col.lon],sel[i]===1?'priority':'reserve',c[col.full],c[col.robust],c[col.elev_m],c[col.mil_km],c[col.reports]].join(','))});
   try{await navigator.clipboard.writeText(rows.join('\n'));$('copied').textContent=`Copied ${rows.length-1} places`}catch(e){$('copied').textContent='Copy was blocked by the browser'}});
 for(const el of document.querySelectorAll('input'))el.addEventListener('input',update);

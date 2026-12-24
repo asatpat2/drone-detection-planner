@@ -8,9 +8,9 @@ A demonstration decision-support tool. It shows where a fixed drone-detection ef
 
 The page asks two questions, then shows one map and one plain-language result. Everything else is in one section, "More detail for analysts".
 
-- **What the plan is based on:** all patterns (every association with past reports, 17 predictors) or robust patterns only (the associations that held up in every test: elevation, precipitation, distance to military installations).
-- **How much area can be covered:** 5%, 10% or 20% of the study area. The highest-scoring 5 km squares are picked until that limit is reached; these squares are the plan.
-- **Result:** the share of the plan in brightly lit places (the brightest quarter of the study area at night), where people are likely to notice drones, compared between the two plans.
+- **Which evidence to use:** all patterns (every association with past reports, 17 predictors) or robust patterns only (the associations that held up in every test: elevation, precipitation, distance to military installations).
+- **How much area can be covered:** 5%, 10% or 20% of the study area. The highest-scoring 5 km squares are picked until that limit is reached; together they are the picked area.
+- **Result:** the share of the picked area in brightly lit places (the brightest quarter of the study area at night), where people are likely to notice drones, compared between the two evidence choices.
 - **Click a place:** whether it was picked, its rank, the main reasons, and past reports there.
 - **For analysts:** an exploration reserve (20% of the effort sent to dark places without reports or nearby airport features that the robust patterns still rate highly), the population-weighted model, military installations, the evidence class of each pattern, held-out capture rates for 10% and 20% coverage, and the picked squares as CSV.
 
