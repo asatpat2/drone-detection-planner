@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drone detection priority planner</title>
-<meta name="claude:search" content="An interactive planner that shows where a limited drone-detection effort would go along the U.S.–Mexico border under different evidence choices. Users pick the evidence basis, set the share of area to cover and an exploration reserve, and read how the plan leans toward already-observed places. One question, one map and one plain answer, with the full measures and evidence audit folded below.">
+<meta name="description" content="A demonstration planner: choose the evidence and how much area can be covered, and see which places along the U.S.–Mexico border would be covered first.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -13,159 +13,90 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
-h1{font-size:clamp(30px,4.4vw,46px)}
-h2{font-size:22px;margin-bottom:12px}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header p{margin:10px 0 0;max-width:68ch;color:var(--mute)}
-.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:20px}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
-#mapbox{position:relative;padding:8px}
-canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
-#status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute)}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);padding:8px 8px 4px}
-.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-fieldset{border:0;margin:0 0 16px;padding:0}
-legend,label.t{font-weight:600;margin-bottom:6px;display:block}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.seg label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px;border:1px solid var(--line);border-radius:5px;cursor:pointer;font-size:14px;line-height:1.2}
-.seg input{position:absolute;opacity:0}
-.seg input:checked+span{font-weight:600}
-.seg label:has(input:checked){background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
-.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
-input[type=range]{width:100%;height:44px;accent-color:var(--red)}
-input[type=range]:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.row b{font-family:"Inter Tight",Inter,sans-serif;font-size:20px}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:5px;border:1px solid var(--ink);background:var(--ink);color:var(--panel);cursor:pointer}
-button.alt{background:transparent;color:var(--ink)}
-.strips{display:grid;gap:10px}
-.strip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
-.strip .lab{font-size:14px;color:var(--mute)}
-.strip .val{font:700 22px "Inter Tight",Inter,sans-serif}
-.bar{grid-column:1/-1;position:relative;height:8px;background:var(--lo);border-radius:4px}
-.bar>span{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:4px}
-.bar>em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
-.warn{border-left:4px solid var(--red);padding:10px 12px;background:var(--lo);border-radius:0 5px 5px 0;font-size:15px;margin-top:14px}
-#detail{font-size:15px;margin-top:12px;min-height:3em}
-#detail ul{margin:6px 0 8px;padding-left:18px}#detail li{margin:2px 0}#detail table{font-size:14px;margin:4px 0 6px;width:auto}#detail td,#detail th{padding:3px 14px 3px 0;text-align:left}#detail .note{font-size:13px;color:var(--mute)}
-.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
-@media(max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600}
-td.cls{font-weight:600;white-space:nowrap}
-ul{margin:0;padding-left:20px}li{margin-bottom:8px}
-footer{font-size:14px;color:var(--mute)}
-.scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--mute)}.stack td:empty{display:none}}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:26px;text-wrap:balance}h3{font-size:18px;margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px)}
+p{margin:0}.mute{color:var(--mute)}.lead{margin-top:8px;max-width:62ch;color:var(--mute);font-size:17px}
 .ask{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px 32px;margin-top:22px}
-@media(max-width:760px){.ask{grid-template-columns:minmax(0,1fr)}}
-.ask fieldset{margin:0}.ask legend,.ask label.t{font-size:18px;margin-bottom:8px}
-.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.two label{flex-direction:column;align-items:flex-start;text-align:left;padding:12px 14px;background:var(--panel);font-size:16px;gap:3px}
-.two small{font-size:14px;line-height:1.35;opacity:.8;font-weight:400}
-.answer h2{font-size:24px;line-height:1.2;text-wrap:balance}
-.answer p{margin:0 0 14px}
-.cmp{display:grid;gap:12px;margin:4px 0 18px}
-.cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:end;color:var(--mute)}
-.cmp div.on{color:var(--ink);font-weight:600}
-.cmp b{font:700 22px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
-.cmp s{grid-column:1/-1;height:12px;border-radius:3px;background:var(--lo);text-decoration:none;display:block}
-.cmp s i{display:block;height:100%;border-radius:3px;background:var(--mute);opacity:.55}.cmp .on s i{background:var(--red);opacity:1}
-details.more{border-top:1px solid var(--line)}details.more:last-of-type{border-bottom:1px solid var(--line)}
-details.more>summary{font:600 18px "Inter Tight",Inter,sans-serif;padding:14px 0;min-height:44px;cursor:pointer}
-summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.inner{padding:4px 0 22px;display:grid;gap:18px;max-width:820px}
-#detail details{margin-top:6px}#detail summary{cursor:pointer;padding:8px 0}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:18px;margin-bottom:8px;padding:0}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg label{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;line-height:1.3}
+.seg.three label{align-items:center;font:700 20px "Inter Tight",Inter,sans-serif}
+.seg input{position:absolute;opacity:0}.seg b{font-weight:600}.seg small{font-size:14px;opacity:.8}
+.seg label:has(input:checked){background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.seg label:has(input:focus-visible),button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+#mapbox{position:relative;padding:8px}canvas{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
+#status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;padding:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cmp{display:grid;gap:12px;margin:16px 0}.cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:end;color:var(--mute)}
+.cmp .on{color:var(--ink);font-weight:600}.cmp b{font:700 20px "Inter Tight",Inter,sans-serif}
+.cmp s{grid-column:1/-1;height:12px;border-radius:3px;background:var(--lo);display:block;text-decoration:none}.cmp s i{display:block;height:100%;border-radius:3px;background:var(--mute);opacity:.55}.cmp .on s i{background:var(--red);opacity:1}
+#detail{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;min-height:5em}#detail b{font-size:18px;display:block}
+details{margin-top:18px}summary{font:600 17px "Inter Tight",Inter,sans-serif;padding:12px 0;min-height:44px;cursor:pointer}
+.inner{display:grid;gap:22px;max-width:860px}.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 [hidden]{display:none!important}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.ask{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
-<body>
-<header class="band"><div class="wrap">
+<body><div class="wrap">
 <h1>Drone detection priority planner</h1>
-<p>Drone reports show where someone noticed a drone, not everywhere drones flew. Choose which evidence to follow and see where a limited detection effort would go along the U.S.–Mexico border.</p>
+<p class="lead">You can’t watch the whole border. Make two choices, and the map shows which places to cover first.</p>
 
 <div class="ask">
-<fieldset>
-<legend>Which evidence should guide the plan?</legend>
-<div class="seg two">
-<label><input type="radio" name="model" id="m-full" value="full" checked><span>All associations</span><small>Everything linked to past reports</small></label>
-<label><input type="radio" name="model" id="m-robust" value="robust"><span>Robust only</span><small>Only the links that held up under testing</small></label>
-</div>
-</fieldset>
-<div>
-<label class="t" for="budget">How much of the area can you cover?</label>
-<div style="display:grid;grid-template-columns:minmax(0,1fr) 3.2em;align-items:center;gap:10px"><input type="range" id="budget" min="2" max="30" step="1" value="10"><b id="budgetv" style="font:700 22px 'Inter Tight',Inter,sans-serif;text-align:right">10%</b></div>
-</div>
+<fieldset><legend>1. What should the plan be based on?</legend><div class="seg">
+<label><input type="radio" name="model" id="m-full" value="full" checked><b>All patterns</b><small>Everything linked to past drone reports</small></label>
+<label><input type="radio" name="model" id="m-robust" value="robust"><b>Robust patterns only</b><small>Only what held up in every test</small></label>
+</div></fieldset>
+<fieldset><legend>2. How much of the area can you cover?</legend><div class="seg three">
+<label><input type="radio" name="budget" id="b5" value="5">5%</label><label><input type="radio" name="budget" id="b10" value="10" checked>10%</label><label><input type="radio" name="budget" id="b20" value="20">20%</label>
+</div></fieldset>
 </div>
 
 <div class="main">
 <div class="card" id="mapbox">
-<canvas id="map" width="900" height="520" aria-label="Map of the U.S.–Mexico border region; red squares are where the plan sends the detection effort, dots are reported drone sightings"></canvas>
+<canvas id="map" width="900" height="520" aria-label="Map of the study area along the U.S.–Mexico border. Red squares are the places to cover first; black dots are past drone reports."></canvas>
 <div id="status">Loading map…</div>
-<div class="key"><span><i style="background:var(--red)"></i>Send the effort here</span><span id="k-res" hidden><i style="background:var(--blue)"></i>Exploration reserve</span><span><i style="background:var(--ink);border-radius:50%;width:7px;height:7px"></i>Reported sighting</span><span id="k-shade" hidden><i style="background:var(--hi)"></i>Higher score, not chosen</span><span id="k-mil" hidden><i style="background:var(--mil);transform:rotate(45deg);width:9px;height:9px"></i>Military installation</span></div>
+<div class="key"><span><i style="background:var(--red)"></i>Cover first</span><span id="k-res" hidden><i style="background:var(--blue)"></i>Set aside for unwatched places</span><span><i style="background:var(--ink);border-radius:50%;width:8px;height:8px;vertical-align:1px"></i>Past drone report</span><span id="k-mil" hidden><i style="background:var(--mil);transform:rotate(45deg);width:9px;height:9px"></i>Military installation</span></div>
 </div>
-<div class="card answer" aria-live="polite">
-<h2 id="headline"></h2>
+<div class="card">
+<div aria-live="polite"><h2 id="headline"></h2><p id="meaning" style="margin-top:10px"></p></div>
 <div class="cmp" id="cmp"></div>
-<p id="meaning"></p>
-<div id="detail" class="hint" style="border-top:1px solid var(--line);padding-top:12px">Select a place on the map to see why it is in or out of the plan.</div>
+<div id="detail" aria-live="polite"></div>
 </div>
 </div>
-</div></header>
 
-<section class="band" style="background:var(--panel)"><div class="wrap">
-<details class="more"><summary>More options</summary><div class="inner">
-<div><b>A third evidence basis</b>
-<div class="seg" style="grid-template-columns:minmax(0,260px);margin-top:6px"><label><input type="radio" name="model" id="m-popbg" value="popbg"><span>Population-weighted</span></label></div>
-<p class="hint">All 17 predictors, compared against populated places. This weakens the night-lights signal.</p></div>
-<div><label class="t" for="reserve">Exploration reserve: <span id="reservev">0%</span></label>
-<input type="range" id="reserve" min="0" max="50" step="5" value="0" style="max-width:420px">
-<p class="hint">Sets aside part of the effort for dark places with no reports that robust evidence still rates highly.</p></div>
-<div>
-<label class="hint" style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer"><input type="checkbox" id="showmil" style="width:20px;height:20px;accent-color:var(--mil)">Show military installations</label>
-<label class="hint" style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer"><input type="checkbox" id="shade" style="width:20px;height:20px;accent-color:var(--ink)">Shade the rest of the map by score</label></div>
-<div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:8px"><button id="copy">Copy priority list</button><button id="reset" class="alt">Reset</button><span id="copied" class="hint" role="status"></span></div>
+<details><summary>More detail for analysts</summary><div class="inner">
+<div><h3>Other settings</h3>
+<label class="opt"><input type="checkbox" id="reserve"><span>Set aside 20% of the effort for dark places with no reports<br><small class="mute">This exploration reserve goes to places the robust patterns still rate highly, to test whether few reports mean few drones or few observers.</small></span></label>
+<label class="opt"><input type="radio" name="model" id="m-popbg" value="popbg"><span>Use the population-weighted model<br><small class="mute">Compares reports with populated places, which weakens the night-lights signal. Choose a button at the top to switch back.</small></span></label>
+<label class="opt"><input type="checkbox" id="showmil"><span>Show military installations</span></label>
+<p style="margin-top:8px"><button id="copy">Copy the chosen places as a list</button> <span id="copied" class="mute" role="status"></span></p></div>
+<div><h3>How far to trust each pattern</h3><table><thead><tr><th>Pattern in past reports</th><th>Evidence class</th><th>Use</th></tr></thead><tbody id="audit"></tbody></table></div>
+<div><h3>How well it predicts new reports</h3><p id="cap"></p></div>
+<div><h3>About the data</h3><p class="mute">Scores come from presence–background models of 385 FAA drone-sighting reports (2019–2025). They rank where reports are likely, not where drones fly. Each square is 5 km wide and averages the scores of the 100 m cells sampled in it. Brightly lit means in the brightest quarter of the study area at night. Military installations are from OpenStreetMap; state lines are from the U.S. Census Bureau.</p></div>
 </div></details>
-<details class="more"><summary>All measures for this plan</summary><div class="inner"><div class="strips" id="strips"></div><div class="warn" id="warn" style="margin:0"></div></div></details>
-<details class="more"><summary>How far to trust each association</summary><div class="inner" style="max-width:none">
-<div class="scroll"><table class="stack"><thead><tr><th>Class</th><th>Association with reports</th><th>Use in decisions</th></tr></thead><tbody id="audit"></tbody></table></div>
-<ul style="max-width:820px">
-<li>Scores rank where reports are likely, not where drones fly. Every association combines activity and detection.</li>
-<li>Robust means the association survived model, design and geocoding checks. It does not show that acting on it improves outcomes.</li>
-<li>Reports already inside a plan reward a model for learning where observers are. Use them to staff response, not to judge detection coverage.</li>
-<li>Models trained in one border sector transferred poorly to others (held-out AUC 0.72).</li>
-</ul></div></details>
-<details class="more"><summary>About the data</summary><div class="inner"><p class="hint" style="margin:0">Scores come from presence–background models of 385 FAA drone-sighting reports (2019–2025), with terrain, climate, population, night lights and OpenStreetMap features. Each 5 km square averages the sampled 100 m cells, weighted by the area each represents; a report in a square with no sampled cell is counted in the nearest square. Military installations: OpenStreetMap military features, footprints within 100 m at 1 km resolution. State lines: U.S. Census Bureau cartographic boundary files (2023, 1:20 million). Held-out capture rates are from leave-region-out validation in the accompanying study.</p></div></details>
-<p class="hint" style="margin-top:18px">Demonstration only. Not an operational system.</p>
-</div></section>
+<p class="mute" style="margin-top:14px;font-size:14px">Demonstration only. Not an operational system.</p>
+</div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const DATA_V='2';  // bump when any data file changes, so browsers do not mix cached data with a new page
-const MODELS={full:{name:'All associations',hint:'All 17 predictors. Predicts where reports arrive best, and leans toward lit places near airports.',cap:{10:[40,26,49],20:[52,39,62]}},
-robust:{name:'Robust only',hint:'Elevation, precipitation and distance to military installations: the associations that held under every check that tested them.',cap:{10:[21,12,31],20:[33,20,45]},nested:{10:[26,17,39],20:[40,27,52]}},
-popbg:{name:'Population-weighted',hint:'All 17 predictors with background sampled by population, which weakens the night-lights signal.',cap:{10:[31,20,40],20:[44,31,53]}}};
-const AUDIT=[['Robust','Lower elevation; lower precipitation; closer to military installations','Most analytically stable evidence; still includes detection'],
-['Near-robust','Closer to medical facilities','Supporting evidence alongside robust associations'],
-['Cell-level only','Steeper slope','Supporting evidence only'],
-['Design-dependent','Brighter at night; population','Hypothesis to test before acting'],
-['Geocoding artifact','Closer to airport features','Correct the data; do not act on it'],
-['Not supported','Schools, universities, venues, utilities, parks, vegetation, aspect','No basis for action']];
+const NAME={full:'All patterns',robust:'Robust patterns only',popbg:'Population-weighted'};
+const CAP={full:{10:[40,26,49],20:[52,39,62]},robust:{10:[26,17,39],20:[40,27,52]},popbg:{10:[31,20,40],20:[44,31,53]}};  // study Table 4
+const AUDIT=[['Low ground; dry areas; near military installations','Robust','Act on it, with care'],['Near medical facilities','Near-robust','Supporting evidence'],['Steeper slopes','Cell-level only','Supporting evidence'],['Bright at night; population','Design-dependent','Test before acting'],['Near airports','Geocoding artifact','Fix the data; do not act on it'],['Schools, universities, venues, utilities, parks, vegetation, curvature, aspect','Not supported','Do not act on it']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('audit').innerHTML=AUDIT.map(r=>`<tr><td class="cls">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+$('audit').innerHTML=AUDIT.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('');
 
 const RANK={};
 // share of the study area (by area) whose value is higher than v
 function above(f,v){const r=RANK[f];let l=0,h=r.v.length;while(l<h){const m=(l+h)>>1;r.v[m]>v?l=m+1:h=m}return l?r.cum[l-1]/tot:0}
-let C=[],R=[],OL=null,MIL=[],col={},tot=0,base={},sel=new Uint8Array(0),fullSel=null,box=null,pick=-1;
+let C=[],R=[],OL=null,MIL=[],col={},tot=0,base={},sel=new Uint8Array(0),box=null,pick=-1;
 const cv=$('map'),ctx=cv.getContext('2d');
-
 async function load(url,onp){const r=await fetch(url);const rd=r.body.getReader();let got=0,parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp&&onp(got)}return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()))}
 
 const ORD={};
@@ -181,66 +112,34 @@ function stats(s){let n=0,br=0,ap=0,rep=0,mil=[];for(let i=0;i<C.length;i++)if(s
   mil.sort((a,b)=>a[0]-b[0]);let h=n/2,m=0;for(const[v,w]of mil){h-=w;if(h<=0){m=v;break}}
   return{area:n/tot,bright:br/n,apt:ap/n,mil:m,rep}}
 
-function jac(a,b){let i=0,u=0;for(let k=0;k<C.length;k++){const x=a[k]>0,y=b[k]>0,w=C[k][col.n];if(x&&y)i+=w;if(x||y)u+=w}return u?i/u:0}
-
-function strip(lab,val,frac,ref,refl){return `<div class="strip"><span class="lab">${lab}</span><span class="val">${val}</span><div class="bar"><span style="width:${Math.min(100,frac*100).toFixed(1)}%"></span>${ref!=null?`<em style="left:${(ref*100).toFixed(1)}%" title="${refl}"></em>`:''}</div></div>`}
+const state=()=>({model:document.querySelector('input[name=model]:checked').value,b:+document.querySelector('input[name=budget]:checked').value,r:$('reserve').checked?20:0});
+const P=x=>Math.round(x*100);
 
 function update(){
   if(!C.length)return;
-  const model=document.querySelector('input[name=model]:checked').value,b=+$('budget').value,r=+$('reserve').value;
-  $('budgetv').textContent=b+'%';$('reservev').textContent=r+'%';
-  sel=choose(model,b,r);fullSel=choose('full',b,0);const s=stats(sel),o=jac(sel,fullSel);
-  $('k-res').hidden=!r;$('k-mil').hidden=!$('showmil').checked;$('k-shade').hidden=!$('shade').checked;
-  const P=x=>Math.round(x*100),lit=P(s.bright),reg=P(base.bright),rows=['full','robust'];if(model==='popbg')rows.push('popbg');
-  $('headline').textContent=`${lit}% of this plan goes to brightly lit places, which make up only ${reg}% of the region.`;
-  const br=(n,v,on)=>`<div class="${on?'on':''}"><span>${n}</span><b>${v}%</b><s><i style="width:${v}%"></i></s></div>`;
-  $('cmp').innerHTML=rows.map(m=>br(esc(MODELS[m].name)+(m===model&&r?`, with ${r}% reserve`:''),m===model?lit:P(stats(choose(m,b,0)).bright),m===model)).join('')+br('Whole region',reg,false);
-  const lean=lit>50?'mostly follows':'leans toward';
-  $('meaning').textContent={full:`Lit places are where people are around to notice drones, so this plan ${lean} the observers. Use it to anticipate where reports come from, not to find drones nobody sees.`,
-    robust:'This plan leans less on where people are around to notice drones. It is a steadier starting point for placing new detectors, but it does not prove where drones fly.',
-    popbg:`Allowing for population changes this plan only a little, so it still ${lean} places where people are around to notice drones.`}[model];
-  const cap=MODELS[model].cap[b];
-  $('strips').innerHTML=
-    strip(`In the brightest quarter of the area <br>(study area ${Math.round(base.bright*100)}%, red mark)`,Math.round(s.bright*100)+'%',s.bright,base.bright,'study area')+
-    strip(`Within 5 km of an airport feature <br>(study area ${Math.round(base.apt*100)}%)`,Math.round(s.apt*100)+'%',s.apt,base.apt,'study area')+
-    strip(`Median distance to a military installation <br>(study area ${base.mil.toFixed(0)} km)`,s.mil.toFixed(0)+' km',s.mil/80,base.mil/80,'study area')+
-    strip('Overlap with the all-associations plan (Jaccard)',o.toFixed(2),o)+
-    strip(`Known reports inside the plan (of ${R.length})`,s.rep,s.rep/R.length);
-  $('warn').innerHTML=(cap&&r===0?`Held-out regions: this evidence basis captured <b>${cap[0]}%</b> of reported-event cells in the top ${b}% (95% interval ${cap[1]}–${cap[2]}%), against ${b}% by chance.${MODELS[model].nested?` With the robust set reselected inside each training fold, as in the study, capture was ${MODELS[model].nested[b][0]}% (${MODELS[model].nested[b][1]}–${MODELS[model].nested[b][2]}%).`:''} That measures where reports arrive, not where drones are missed.`:
-    `Held-out capture rates were estimated only for 10% and 20% coverage without a reserve.`)+
-    (model==='full'?' This plan follows observers: compare its bright-area and airport shares with the study area.':'')+
-    (r>0?` The reserve sends ${r}% of the effort to places with few observers, which would also show whether reports there are rare because drones are, or because nobody looks.`:'');
+  const {model,b,r}=state();sel=choose(model,b,r);
+  const share=(m,rr)=>P(stats(choose(m,b,rr)).bright),lit=P(stats(sel).bright),all=share('full',0),reg=P(base.bright);
+  $('k-res').hidden=!r;$('k-mil').hidden=!$('showmil').checked;
+  $('headline').textContent=`${lit}% of this plan is in brightly lit places.`;
+  $('meaning').textContent=model==='robust'
+    ?`Bright places are where people are likely to notice drones. This plan relies on them less than the all-patterns plan (${all}%), so more of the effort goes where drones may be missed. It does not prove where drones fly.`
+    :`Bright places are where people are likely to notice drones, and they are only ${reg}% of the study area. This plan ${lit>50?'mostly goes':'leans'} to places where drones are already likely to be noticed.`;
+  const rows=['full','robust'];if(model==='popbg')rows.push('popbg');
+  $('cmp').innerHTML=`<p class="mute">Share of each plan that is brightly lit</p>`+rows.map(m=>{const v=m===model?lit:share(m,0);return`<div class="${m===model?'on':''}"><span>${NAME[m]}${m===model&&r?', with 20% set aside':''}</span><b>${v}%</b><s><i style="width:${v}%"></i></s></div>`}).join('');
+  const c=CAP[model][b];
+  $('cap').textContent=c&&!r?`Tested on regions left out of the model, this choice found ${c[0]}% of reported-event cells in its top ${b}% of the area (95% interval ${c[1]}–${c[2]}%). Chance would find ${b}%. This measures where reports arrive, not where drones go unseen.${model==='robust'?' The robust patterns were chosen again for each test, as in the study.':''}`:'This was tested only for 10% and 20% of the area, with nothing set aside.';
   showDetail();draw()}
 
 function showDetail(){
-  const i=pick;if(i<0||!C.length)return;const c=C[i],wasOpen=!!$('detail').querySelector('details[open]');
-  const model=document.querySelector('input[name=model]:checked').value,b=+$('budget').value,r=+$('reserve').value;
-  const pc=x=>Math.round(x*100),f0=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:0});
-  const rk=f=>{const a=above(f,c[col[f]]);return a<0.01?'top 1%':a>0.99?'bottom 1%':a<=0.5?`top ${pc(a)}%`:`bottom ${100-pc(a)}%`};
-  const elevHigher=1-above('elev_m',c[col.elev_m]),elevMed=RANK.elev_m.v[RANK.elev_m.cum.findIndex(x=>x>=tot/2)],dark=c[col.bright]<0.5,noApt=c[col.apt5]<0.5,nm=esc(MODELS[model].name);
-  let head;
-  if(sel[i]===1)head=`<b>In the priority plan.</b> Under <i>${nm}</i> this square ranks in the ${rk(model)} of the study area, within the highest-scoring share the plan covers.`;
-  else if(sel[i]===2)head=`<b>In the exploration reserve.</b> It is dark, has no known reports and few airport features, and robust evidence still rates it relatively highly. Part of the effort is sent to squares like this to test whether few reports mean few drones or few observers.`;
-  else{head=`<b>Not in the plan.</b> Under <i>${nm}</i> it ranks in the ${rk(model)} of the study area, but the plan covers only the highest-scoring ${b}%${r?`, less the ${r}% reserve`:''}.`;
-    if(dark&&noApt&&c[col.reports]===0)head+=r?' It qualifies for the exploration reserve, but other qualifying squares rank higher on robust evidence.':' It would qualify for an exploration reserve (dark, no known reports, few airport features) if you set one.'}
-  const why=[
-    `Elevation ${f0(c[col.elev_m])} m, higher than ${pc(elevHigher)}% of the study area (median ${f0(elevMed)} m). Reports were more common at lower elevations, ${Math.abs(c[col.elev_m]-elevMed)<50?'so being near the median has little effect on its score.':`so ${c[col.elev_m]>elevMed?'being above':'being below'} the median ${c[col.elev_m]>elevMed?'lowers':'raises'} its score.`}`,
-    `${f0(c[col.mil_km])} km to the nearest military installation (study-area median ${f0(base.mil)} km). Reports were more common near installations, ${Math.abs(c[col.mil_km]-base.mil)<2?'so being near the median has little effect on its score.':`so being ${c[col.mil_km]>base.mil?'farther than':'closer than'} the median ${c[col.mil_km]>base.mil?'lowers':'raises'} its score.`}`,
-    dark?'Dark at night: little of the square is in the brightest quarter of the study area, so fewer people are likely to be around to see and report a drone.':'Bright at night: much of the square is in the brightest quarter of the study area, where more people are likely to see and report a drone.',
-    noApt?'Few airport features within 5 km.':'Largely within 5 km of an airport feature, where drones are easier to report and reports are often placed.',
-    c[col.reports]?`${c[col.reports]} known report${c[col.reports]>1?'s':''} in this square.`:'No known reports in this square, which can mean few drones or few observers.'];
-  const row=f=>`<tr><td>${esc(MODELS[f].name)}${f===model?' (selected)':''}</td><td>${c[col[f]].toFixed(2)}</td><td>${rk(f)}</td></tr>`;
-  const hiG=c[col.elev_m]>elevMed+50,loG=c[col.elev_m]<elevMed-50,far=c[col.mil_km]>base.mil+2,near=c[col.mil_km]<base.mil-2;
-  const up=[loG&&`low ground (${f0(c[col.elev_m])} m)`,near&&`a military installation ${f0(c[col.mil_km])} km away`].filter(Boolean),dn=[hiG&&`high ground (${f0(c[col.elev_m])} m)`,far&&`the nearest military installation is ${f0(c[col.mil_km])} km away`].filter(Boolean);
-  const st=sel[i]===1?'In the plan.':sel[i]===2?'In the exploration reserve.':'Not in the plan.';
-  $('detail').innerHTML=`<b style="color:var(--ink);font-size:17px">${st}</b> It ranks in the ${rk(model)} of the region.
-${up.length?`<div>Raises its score: ${esc(up.join(' and '))}.</div>`:''}${dn.length?`<div>Lowers its score: ${esc(dn.join(' and '))}.</div>`:''}
-<div>${c[col.reports]?`${c[col.reports]} drone report${c[col.reports]>1?'s':''} here.`:'No drone reports here. That could mean no drones, or no one there to see them.'}</div>
-<div>${model==='robust'?'Rainfall also affects the score but is not shown here.':'Night lights, rainfall and other factors also affect the score but are not all shown here.'}</div>
-<details${wasOpen?' open':''}><summary>Full numbers</summary>${head}<div class="note">${c[col.lat].toFixed(3)}° N, ${Math.abs(c[col.lon]).toFixed(3)}° W · 5 km square with ${f0(c[col.n])} km² of land</div>
-<ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
-<table><tr><th>Evidence basis</th><th>Score (log-odds)</th><th>Rank in study area</th></tr>${row('full')}${row('robust')}${row('popbg')}</table>
-<div class="note">Scores compare places within one evidence basis: a higher score means a report is more likely here than elsewhere. They mix drone activity with how easily drones are seen and reported, they are not probabilities of drone activity, and scores from different bases are not on the same scale.</div></details>`}
+  const D=$('detail'),i=pick;
+  if(i<0){D.innerHTML='<span class="mute">Click anywhere on the map to see whether that place was picked, and why.</span>';return}
+  const c=C[i],{model,b}=state(),a=above(model,c[col[model]]),top=a<=.5,pct=Math.max(1,P(top?a:1-a));
+  const med=RANK.elev_m.v[RANK.elev_m.cum.findIndex(x=>x>=tot/2)],e=c[col.elev_m],k=c[col.mil_km],f0=x=>Math.round(x).toLocaleString('en-US');
+  const up=[e<med-50&&'low ground',k<base.mil-2&&`${f0(k)} km from a military installation`].filter(Boolean),dn=[e>med+50&&'high ground',k>base.mil+2&&`${f0(k)} km from a military installation`].filter(Boolean);
+  const head=sel[i]===1?'Picked':sel[i]===2?'Picked to test an unwatched place':'Not picked';
+  const why=sel[i]===2?'It is dark and has no reports, but the robust patterns rate it fairly highly.':`It ranks in the ${top?'top':'bottom'} ${pct}% of the study area.`;
+  const n=c[col.reports];
+  D.innerHTML=`<b>${head}</b><p>${why}${up.length?` In its favor: ${up.join(', ')}.`:''}${dn.length?` Against it: ${dn.join(', ')}.`:''} Other factors also count.</p><p style="margin-top:6px">${n?`${n} past drone report${n>1?'s':''} here.`:'No reports here. Either no drones, or no one there to see them.'}</p>`}
 
 function draw(){
   if(!C.length)return;
@@ -253,10 +152,9 @@ function draw(){
   ctx.fillStyle=pan;ctx.fillRect(0,0,W,H);
   const k=W/box.w,model=document.querySelector('input[name=model]:checked').value,m=col[model];
   const p=t=>{const a=lo.match(/\d+/g).map(Number),b=hi.match(/\d+/g).map(Number);return`rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')})`};
-  const shade=$('shade').checked,flat=p(.22);
-  const vals=C.map(c=>c[m]).sort((a,b)=>a-b),q=v=>{let l=0,h=vals.length;while(l<h){const md=(l+h)>>1;vals[md]<v?l=md+1:h=md}return l/vals.length};
+  const flat=p(.22);
   for(let i=0;i<C.length;i++){const c=C[i],x=(c[col.gx]-box.x0)*k,y=(box.y1-c[col.gy])*k;
-    ctx.fillStyle=sel[i]===1?red:sel[i]===2?blue:shade?p(q(c[m])**2):flat;ctx.fillRect(x,y,Math.ceil(k)+.5,Math.ceil(k)+.5)}
+    ctx.fillStyle=sel[i]===1?red:sel[i]===2?blue:flat;ctx.fillRect(x,y,Math.ceil(k)+.5,Math.ceil(k)+.5)}
   if(OL){const mute=res2('--mute');const path=l=>{ctx.beginPath();l.forEach(([x,y],j)=>{const X=(x-box.x0)*k,Y=(box.y1+1-y)*k;j?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke()};
     ctx.lineJoin='round';ctx.setLineDash([]);ctx.strokeStyle=pan;ctx.lineWidth=3.5;for(const st of OL.states)st.lines.forEach(path);ctx.strokeStyle=ink;ctx.lineWidth=1.4;for(const st of OL.states)st.lines.forEach(path);
     ctx.strokeStyle=ink;ctx.lineWidth=1.25;ctx.setLineDash([4,3]);OL.area.forEach(path);ctx.setLineDash([]);
@@ -270,28 +168,23 @@ function draw(){
 
 cv.addEventListener('click',e=>{if(!C.length)return;const rc=cv.getBoundingClientRect(),k=rc.width/box.w;
   const gx=Math.floor(box.x0+(e.clientX-rc.left)/k),gy=Math.floor(box.y1+1-(e.clientY-rc.top)/k);
-  const i=C.findIndex(c=>Math.abs(c[col.gx]-gx)<=0&&Math.abs(c[col.gy]-gy)<=0);pick=i;
-  if(i<0){$('detail').textContent='No sampled land in that square.';draw();return}
-  showDetail();draw()});
-
+  pick=C.findIndex(c=>c[col.gx]===gx&&c[col.gy]===gy);showDetail();draw()});
 $('copy').addEventListener('click',async()=>{const rows=['lat,lon,plan,score_all,score_robust,elev_m,mil_km,reports'];
   C.forEach((c,i)=>{if(sel[i])rows.push([c[col.lat],c[col.lon],sel[i]===1?'priority':'reserve',c[col.full],c[col.robust],c[col.elev_m],c[col.mil_km],c[col.reports]].join(','))});
-  try{await navigator.clipboard.writeText(rows.join('\n'));$('copied').textContent=`Copied ${rows.length-1} cells as CSV`}catch(e){$('copied').textContent='Copy was blocked by the browser'}});
-$('reset').addEventListener('click',()=>{$('m-full').checked=true;$('showmil').checked=false;$('shade').checked=false;$('budget').value=10;$('reserve').value=0;pick=-1;$('detail').textContent='Select a place on the map to see why it is in or out of the plan.';update()});
+  try{await navigator.clipboard.writeText(rows.join('\n'));$('copied').textContent=`Copied ${rows.length-1} places`}catch(e){$('copied').textContent='Copy was blocked by the browser'}});
 for(const el of document.querySelectorAll('input'))el.addEventListener('input',update);
-addEventListener('claude:export',e=>e.detail.setRows('#audit',AUDIT.map(r=>({Class:r[0],'Association with reports':r[1],'Use in decisions':r[2]}))));
-const ro=new ResizeObserver(()=>draw());ro.observe(cv);
+new ResizeObserver(()=>draw()).observe(cv);
 
 (async()=>{try{
-  const raw=await load('cells.json?v='+DATA_V,n=>$('status').textContent=`Loading grid… ${(n/1e6).toFixed(1)} MB`);
-  R=await load('reports.json?v='+DATA_V);try{OL=await load('outlines.json?v='+DATA_V)}catch(e){OL=null}try{MIL=await load('military.json?v='+DATA_V)}catch(e){MIL=[]}const hd=raw.shift();hd.forEach((h,i)=>col[h]=i);C=raw;
-  let xs=C.map(c=>c[col.gx]),ys=C.map(c=>c[col.gy]);box={x0:Math.min(...xs)-3,x1:Math.max(...xs)+4,y0:Math.min(...ys)-3,y1:Math.max(...ys)+3};box.w=box.x1-box.x0;box.h=box.y1-box.y0+1;
-  tot=C.reduce((a,c)=>a+c[col.n],0);const all=new Uint8Array(C.length).fill(1);base=stats(all);
-  for(const f of ['full','robust','popbg','elev_m']){const a=C.map(c=>[c[col[f]],c[col.n]]).sort((x,y)=>y[0]-x[0]);let acc=0;RANK[f]={v:a.map(x=>x[0]),cum:a.map(x=>(acc+=x[1],acc))}}
+  const raw=await load('cells.json?v='+DATA_V);R=await load('reports.json?v='+DATA_V);
+  try{OL=await load('outlines.json?v='+DATA_V)}catch(e){OL=null}try{MIL=await load('military.json?v='+DATA_V)}catch(e){MIL=[]}
+  raw.shift().forEach((h,i)=>col[h]=i);C=raw;
+  const xs=C.map(c=>c[col.gx]),ys=C.map(c=>c[col.gy]);box={x0:Math.min(...xs)-3,x1:Math.max(...xs)+4,y0:Math.min(...ys)-3,y1:Math.max(...ys)+3};box.w=box.x1-box.x0;box.h=box.y1-box.y0+1;
+  tot=C.reduce((a,c)=>a+c[col.n],0);base=stats(new Uint8Array(C.length).fill(1));
+  for(const f of ['full','robust','popbg','elev_m']){let acc=0;const a=C.map(c=>[c[col[f]],c[col.n]]).sort((x,y)=>y[0]-x[0]);RANK[f]={v:a.map(x=>x[0]),cum:a.map(x=>acc+=x[1])}}
   $('status').remove();update();
-}catch(e){$('status').textContent='The grid could not be loaded.'}})();
+}catch(e){$('status').textContent='The map could not be loaded.'}})();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

@@ -6,15 +6,13 @@ A demonstration decision-support tool. It shows where a fixed drone-detection ef
 
 ## What it does
 
-The opening view asks two questions (which evidence, and how much area), then shows one map and one plain-language result. The other options, all plan measures, the evidence audit and the data notes open below it.
+The page asks two questions, then shows one map and one plain-language result. Everything else is in one section, "More detail for analysts".
 
-- **Evidence basis:** all associations (17 predictors), robust associations only (elevation, precipitation, distance to military installations), or a population-weighted model (background sampled in proportion to population).
-- **Area covered:** the share of the study area a detection effort can cover; the highest-scoring 5 km squares are selected.
-- **Exploration reserve:** a share of the effort sent to dark places without reports or nearby airport features that the robust model still rates highly.
-- **Held-out capture:** for the robust plan, the rate shown is for the fixed three-predictor set used on the map; the rate with the set reselected inside each training fold is shown beside it.
-- **Plan measures:** share of the plan in the brightest quarter of the area and within 5 km of an airport feature (each against the study-area value), median distance to a military installation, overlap with the all-associations plan, known reports inside the plan, and held-out capture rates where they were estimated.
-- **Evidence audit:** how each class of association may be used in a decision.
-- **Copy priority list:** the selected squares as CSV.
+- **What the plan is based on:** all patterns (every association with past reports, 17 predictors) or robust patterns only (the associations that held up in every test: elevation, precipitation, distance to military installations).
+- **How much area can be covered:** 5%, 10% or 20% of the study area. The highest-scoring 5 km squares are picked until that limit is reached; these squares are the plan.
+- **Result:** the share of the plan in brightly lit places (the brightest quarter of the study area at night), where people are likely to notice drones, compared between the two plans.
+- **Click a place:** whether it was picked, its rank, the main reasons, and past reports there.
+- **For analysts:** an exploration reserve (20% of the effort sent to dark places without reports or nearby airport features that the robust patterns still rate highly), the population-weighted model, military installations, the evidence class of each pattern, held-out capture rates for 10% and 20% coverage, and the picked squares as CSV.
 
 ## Read before using
 
